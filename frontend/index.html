@@ -4,8 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NutriTrack AI — Dietary Intake &amp; Activity Balance</title>
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('theme')
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark'
+          if (theme === 'dark') document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-neutral-950 dark:text-zinc-100">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

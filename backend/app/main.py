@@ -40,6 +40,14 @@ def create_app() -> FastAPI:
     app.include_router(activities.router)
     app.include_router(dashboard.router)
 
+    @app.get("/", tags=["health"])
+    def root() -> dict[str, str]:
+        return {
+            "service": "NutriTrack AI API",
+            "health": "/health",
+            "docs": "/docs",
+        }
+
     @app.get("/health", tags=["health"])
     def health() -> dict[str, str]:
         return {"status": "ok"}

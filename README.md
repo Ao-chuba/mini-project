@@ -177,6 +177,18 @@ backend\.venv\Scripts\python.exe ml\train_rgbd_experiment.py --epochs 12 --batch
 
 ---
 
+## Deploying (Vercel Frontend + Render Backend)
+
+- **Frontend → Vercel** (Root Directory: `frontend`, Build Command: `npm run build`, Output Directory: `dist`, SPA rewrites in [frontend/vercel.json](frontend/vercel.json)):
+  - Set environment variable `VITE_API_URL` to your Render backend URL (e.g. `https://nutritrack-ai-api.onrender.com`).
+- **Backend → Render** (configured in [render.yaml](render.yaml), Root Directory: `backend`):
+  - **Build:** `pip install -r requirements.txt`
+  - **Start:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+  - **Env vars:** `SECRET_KEY` (generated), `FOOD_MODEL_ID=nateraw/food`, `HF_HOME=/tmp/hf_cache`, `CORS_ORIGINS=https://your-vercel-app.vercel.app`
+  - **Memory note:** Loading PyTorch + `nateraw/food` requires ~800 MB–1 GB RAM, which exceeds Render's 512 MB Free tier limit during `/meals/recognize` (Render Starter / 2 GB RAM or Hugging Face Spaces CPU Basic 16 GB RAM is recommended for hosted ML inference; for tomorrow's live demo, running locally on your laptop works immediately with full RAM).
+
+---
+
 ## Known Limitations
 
 1. **One food per image** in the core version; multi-item plates should be logged separately via manual search.

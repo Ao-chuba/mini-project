@@ -60,26 +60,29 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
   }
 
   return (
-    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-      <h2 className="text-lg font-semibold text-slate-900">Your Profile</h2>
-      <p className="mt-1 text-sm text-slate-600">
+    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Your Profile</h2>
+      <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
         Used to estimate resting metabolic rate (Mifflin-St Jeor) and activity calorie burn.
       </p>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-300">
           {error}
         </div>
       )}
       {status && (
-        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-300">
           {status}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="age" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="age"
+            className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+          >
             Age (years)
           </label>
           <input
@@ -90,19 +93,22 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
             required
             value={form.age}
             onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:py-2 sm:text-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-zinc-100"
           />
         </div>
 
         <div>
-          <label htmlFor="sex" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="sex"
+            className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+          >
             Sex (for BMR formula)
           </label>
           <select
             id="sex"
             value={form.sex}
             onChange={(e) => setForm((f) => ({ ...f, sex: e.target.value }))}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:py-2 sm:text-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-zinc-100"
           >
             <option value="male">Male</option>
             <option value="female">Female</option>
@@ -110,7 +116,10 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
         </div>
 
         <div>
-          <label htmlFor="height_cm" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="height_cm"
+            className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+          >
             Height (cm)
           </label>
           <input
@@ -122,12 +131,15 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
             required
             value={form.height_cm}
             onChange={(e) => setForm((f) => ({ ...f, height_cm: e.target.value }))}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:py-2 sm:text-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-zinc-100"
           />
         </div>
 
         <div>
-          <label htmlFor="weight_kg" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="weight_kg"
+            className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+          >
             Weight (kg)
           </label>
           <input
@@ -139,12 +151,15 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
             required
             value={form.weight_kg}
             onChange={(e) => setForm((f) => ({ ...f, weight_kg: e.target.value }))}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:py-2 sm:text-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-zinc-100"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="calorie_goal" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="calorie_goal"
+            className="block text-sm font-medium text-slate-700 dark:text-zinc-300"
+          >
             Daily intake goal (estimated kcal)
           </label>
           <input
@@ -155,7 +170,7 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
             required
             value={form.calorie_goal}
             onChange={(e) => setForm((f) => ({ ...f, calorie_goal: e.target.value }))}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:py-2 sm:text-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-zinc-100"
           />
         </div>
 
@@ -163,7 +178,7 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="min-h-[42px] rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-neutral-950 dark:hover:bg-emerald-400"
           >
             {saving ? 'Saving...' : 'Save profile'}
           </button>
@@ -171,7 +186,7 @@ export default function ProfilePage({ profile, onProfileUpdated, onAccountDelete
           <button
             type="button"
             onClick={handleDeleteAccount}
-            className="rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50"
+            className="min-h-[40px] rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-orange-500/40 dark:text-orange-400 dark:hover:bg-orange-950/30"
           >
             Delete account
           </button>

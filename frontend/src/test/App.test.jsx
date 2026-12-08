@@ -11,10 +11,13 @@ describe('NutriTrack AI App', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders login screen with medical advice disclaimer when logged out', () => {
+  it('renders login screen and theme toggle when logged out', () => {
     render(<App />)
     expect(screen.getByText('NutriTrack AI')).toBeInTheDocument()
-    expect(screen.getByText(/Estimates only — not medical advice/i)).toBeInTheDocument()
+    expect(
+      screen.queryByText(/Nutrition values, portion estimates, and MET-based activity energy/i),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Switch to light mode/i })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Log in' }).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByRole('button', { name: 'Register' })).toBeInTheDocument()
   })
@@ -119,6 +122,17 @@ describe('NutriTrack AI App', () => {
       expect(screen.getByText('532 kcal')).toBeInTheDocument()
     })
     expect(screen.getByText('2,265.75 kcal')).toBeInTheDocument()
+
+    // Header should not contain the "Estimates only" badge
+    const header = document.querySelector('header')
+    expect(header?.textContent).not.toMatch(/Estimates only/i)
+
+    // Theme toggle switches between dark and light mode
+    const toggleBtn = screen.getByRole('button', { name: /Switch to light mode/i })
+    fireEvent.click(toggleBtn)
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: /Switch to dark mode/i }))
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
 
     fireEvent.click(screen.getByRole('button', { name: /Meals/i }))
     await waitFor(() => {
