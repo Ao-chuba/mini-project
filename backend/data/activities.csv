@@ -1,0 +1,11 @@
+type,met,description,source
+walking,3.5,Moderate pace (2.8-3.2 mph),Compendium of Physical Activities
+brisk_walking,4.3,Brisk pace for exercise (3.5-3.9 mph),Compendium of Physical Activities
+running,8.0,General jogging or running (~5 mph),Compendium of Physical Activities (approx.)
+cycling,6.8,Moderate leisure or stationary cycling,Compendium of Physical Activities (approx.)
+swimming,6.0,Leisurely general swimming,Compendium of Physical Activities
+strength_training,5.0,"Resistance training (squats, deadlifts, free weights)",Compendium of Physical Activities
+yoga,2.3,"Hatha yoga (stretching, light effort)",Compendium of Physical Activities
+badminton,5.5,Social singles and doubles,Compendium of Physical Activities
+cricket,4.8,"Batting, bowling, fielding",Compendium of Physical Activities
+circuit_training,7.5,Vigorous circuit or kettlebell conditioning,Compendium of Physical Activities

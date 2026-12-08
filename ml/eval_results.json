@@ -1,0 +1,511 @@
+{
+  "model_id": "nateraw/food",
+  "dataset": "ethz/food101 (validation split sample)",
+  "num_samples": 25,
+  "top1_hits": 23,
+  "top3_hits": 25,
+  "top1_accuracy_pct": 92.0,
+  "top3_accuracy_pct": 100.0,
+  "samples": [
+    {
+      "index": 1,
+      "true_label": "beignets",
+      "predictions": [
+        {
+          "label": "beignets",
+          "confidence": 0.9964
+        },
+        {
+          "label": "donuts",
+          "confidence": 0.0004
+        },
+        {
+          "label": "churros",
+          "confidence": 0.0002
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 2,
+      "true_label": "bruschetta",
+      "predictions": [
+        {
+          "label": "bruschetta",
+          "confidence": 0.9976
+        },
+        {
+          "label": "tuna_tartare",
+          "confidence": 0.0002
+        },
+        {
+          "label": "pizza",
+          "confidence": 0.0001
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 3,
+      "true_label": "sashimi",
+      "predictions": [
+        {
+          "label": "sashimi",
+          "confidence": 0.9953
+        },
+        {
+          "label": "sushi",
+          "confidence": 0.0016
+        },
+        {
+          "label": "pho",
+          "confidence": 0.0001
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 4,
+      "true_label": "guacamole",
+      "predictions": [
+        {
+          "label": "guacamole",
+          "confidence": 0.9957
+        },
+        {
+          "label": "ceviche",
+          "confidence": 0.0007
+        },
+        {
+          "label": "nachos",
+          "confidence": 0.0007
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 5,
+      "true_label": "fried_calamari",
+      "predictions": [
+        {
+          "label": "fried_calamari",
+          "confidence": 0.9939
+        },
+        {
+          "label": "oysters",
+          "confidence": 0.0016
+        },
+        {
+          "label": "onion_rings",
+          "confidence": 0.0008
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 6,
+      "true_label": "carrot_cake",
+      "predictions": [
+        {
+          "label": "carrot_cake",
+          "confidence": 0.9976
+        },
+        {
+          "label": "red_velvet_cake",
+          "confidence": 0.0002
+        },
+        {
+          "label": "lasagna",
+          "confidence": 0.0001
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 7,
+      "true_label": "steak",
+      "predictions": [
+        {
+          "label": "baby_back_ribs",
+          "confidence": 0.7077
+        },
+        {
+          "label": "steak",
+          "confidence": 0.2147
+        },
+        {
+          "label": "prime_rib",
+          "confidence": 0.0503
+        }
+      ],
+      "top1": false,
+      "top3": true
+    },
+    {
+      "index": 8,
+      "true_label": "tuna_tartare",
+      "predictions": [
+        {
+          "label": "tuna_tartare",
+          "confidence": 0.8984
+        },
+        {
+          "label": "ceviche",
+          "confidence": 0.0885
+        },
+        {
+          "label": "sashimi",
+          "confidence": 0.0012
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 9,
+      "true_label": "pad_thai",
+      "predictions": [
+        {
+          "label": "pad_thai",
+          "confidence": 0.9959
+        },
+        {
+          "label": "takoyaki",
+          "confidence": 0.0002
+        },
+        {
+          "label": "spaghetti_carbonara",
+          "confidence": 0.0002
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 10,
+      "true_label": "red_velvet_cake",
+      "predictions": [
+        {
+          "label": "red_velvet_cake",
+          "confidence": 0.9965
+        },
+        {
+          "label": "cup_cakes",
+          "confidence": 0.0002
+        },
+        {
+          "label": "chocolate_cake",
+          "confidence": 0.0002
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 11,
+      "true_label": "frozen_yogurt",
+      "predictions": [
+        {
+          "label": "frozen_yogurt",
+          "confidence": 0.9917
+        },
+        {
+          "label": "ice_cream",
+          "confidence": 0.0047
+        },
+        {
+          "label": "waffles",
+          "confidence": 0.0003
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 12,
+      "true_label": "strawberry_shortcake",
+      "predictions": [
+        {
+          "label": "strawberry_shortcake",
+          "confidence": 0.9642
+        },
+        {
+          "label": "cheesecake",
+          "confidence": 0.0161
+        },
+        {
+          "label": "panna_cotta",
+          "confidence": 0.0043
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 13,
+      "true_label": "creme_brulee",
+      "predictions": [
+        {
+          "label": "creme_brulee",
+          "confidence": 0.9969
+        },
+        {
+          "label": "panna_cotta",
+          "confidence": 0.0002
+        },
+        {
+          "label": "cheesecake",
+          "confidence": 0.0002
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 14,
+      "true_label": "samosa",
+      "predictions": [
+        {
+          "label": "samosa",
+          "confidence": 0.9963
+        },
+        {
+          "label": "chicken_curry",
+          "confidence": 0.0002
+        },
+        {
+          "label": "dumplings",
+          "confidence": 0.0001
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 15,
+      "true_label": "escargots",
+      "predictions": [
+        {
+          "label": "escargots",
+          "confidence": 0.991
+        },
+        {
+          "label": "mussels",
+          "confidence": 0.0027
+        },
+        {
+          "label": "ravioli",
+          "confidence": 0.0005
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 16,
+      "true_label": "onion_rings",
+      "predictions": [
+        {
+          "label": "onion_rings",
+          "confidence": 0.9911
+        },
+        {
+          "label": "churros",
+          "confidence": 0.0033
+        },
+        {
+          "label": "french_fries",
+          "confidence": 0.0005
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 17,
+      "true_label": "clam_chowder",
+      "predictions": [
+        {
+          "label": "clam_chowder",
+          "confidence": 0.9218
+        },
+        {
+          "label": "french_onion_soup",
+          "confidence": 0.0627
+        },
+        {
+          "label": "lobster_bisque",
+          "confidence": 0.0042
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 18,
+      "true_label": "cheese_plate",
+      "predictions": [
+        {
+          "label": "cheese_plate",
+          "confidence": 0.9971
+        },
+        {
+          "label": "foie_gras",
+          "confidence": 0.0002
+        },
+        {
+          "label": "bruschetta",
+          "confidence": 0.0001
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 19,
+      "true_label": "pulled_pork_sandwich",
+      "predictions": [
+        {
+          "label": "lobster_roll_sandwich",
+          "confidence": 0.9553
+        },
+        {
+          "label": "pulled_pork_sandwich",
+          "confidence": 0.0265
+        },
+        {
+          "label": "club_sandwich",
+          "confidence": 0.003
+        }
+      ],
+      "top1": false,
+      "top3": true
+    },
+    {
+      "index": 20,
+      "true_label": "nachos",
+      "predictions": [
+        {
+          "label": "nachos",
+          "confidence": 0.8035
+        },
+        {
+          "label": "tacos",
+          "confidence": 0.1094
+        },
+        {
+          "label": "chicken_quesadilla",
+          "confidence": 0.0229
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 21,
+      "true_label": "filet_mignon",
+      "predictions": [
+        {
+          "label": "filet_mignon",
+          "confidence": 0.8747
+        },
+        {
+          "label": "steak",
+          "confidence": 0.0776
+        },
+        {
+          "label": "pork_chop",
+          "confidence": 0.0137
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 22,
+      "true_label": "gnocchi",
+      "predictions": [
+        {
+          "label": "gnocchi",
+          "confidence": 0.9944
+        },
+        {
+          "label": "fried_calamari",
+          "confidence": 0.0008
+        },
+        {
+          "label": "ravioli",
+          "confidence": 0.0003
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 23,
+      "true_label": "ravioli",
+      "predictions": [
+        {
+          "label": "ravioli",
+          "confidence": 0.9831
+        },
+        {
+          "label": "lasagna",
+          "confidence": 0.0075
+        },
+        {
+          "label": "gnocchi",
+          "confidence": 0.0014
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 24,
+      "true_label": "cup_cakes",
+      "predictions": [
+        {
+          "label": "cup_cakes",
+          "confidence": 0.9849
+        },
+        {
+          "label": "chocolate_cake",
+          "confidence": 0.001
+        },
+        {
+          "label": "apple_pie",
+          "confidence": 0.0009
+        }
+      ],
+      "top1": true,
+      "top3": true
+    },
+    {
+      "index": 25,
+      "true_label": "cannoli",
+      "predictions": [
+        {
+          "label": "cannoli",
+          "confidence": 0.9956
+        },
+        {
+          "label": "chocolate_cake",
+          "confidence": 0.0005
+        },
+        {
+          "label": "churros",
+          "confidence": 0.0003
+        }
+      ],
+      "top1": true,
+      "top3": true
+    }
+  ]
+}

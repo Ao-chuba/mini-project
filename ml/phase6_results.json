@@ -1,0 +1,73 @@
+{
+  "dataset": "google-research-datasets/Nutrition5k (overhead RGB-D subset, CC BY 4.0)",
+  "backbone": "torchvision MobileNetV3-Small (BSD-3-Clause)",
+  "device": "cpu",
+  "train_samples": 799,
+  "test_samples": 200,
+  "epochs": 12,
+  "image_size": 160,
+  "rgb_only_baseline": {
+    "model": "rgb_only_baseline",
+    "train_seconds": 371.8,
+    "checkpoint": "ml/checkpoints/rgb_only_baseline.pt",
+    "metrics": {
+      "calories": {
+        "mae": 86.85,
+        "mean_gt": 241.45,
+        "pct_mae": 35.97
+      },
+      "mass": {
+        "mae": 59.1,
+        "mean_gt": 190.09,
+        "pct_mae": 31.09
+      },
+      "protein": {
+        "mae": 7.96,
+        "mean_gt": 17.62,
+        "pct_mae": 45.2
+      },
+      "carbs": {
+        "mae": 9.02,
+        "mean_gt": 19.0,
+        "pct_mae": 47.47
+      },
+      "fat": {
+        "mae": 5.75,
+        "mean_gt": 11.54,
+        "pct_mae": 49.83
+      }
+    }
+  },
+  "rgbd_two_branch": {
+    "model": "rgbd_two_branch",
+    "train_seconds": 376.9,
+    "checkpoint": "ml/checkpoints/rgbd_two_branch.pt",
+    "metrics": {
+      "calories": {
+        "mae": 85.95,
+        "mean_gt": 241.45,
+        "pct_mae": 35.6
+      },
+      "mass": {
+        "mae": 57.96,
+        "mean_gt": 190.09,
+        "pct_mae": 30.49
+      },
+      "protein": {
+        "mae": 8.59,
+        "mean_gt": 17.62,
+        "pct_mae": 48.78
+      },
+      "carbs": {
+        "mae": 10.6,
+        "mean_gt": 19.0,
+        "pct_mae": 55.77
+      },
+      "fat": {
+        "mae": 5.87,
+        "mean_gt": 11.54,
+        "pct_mae": 50.88
+      }
+    }
+  }
+}
