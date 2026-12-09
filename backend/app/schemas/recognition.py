@@ -13,11 +13,15 @@ class RecognitionPrediction(BaseModel):
 
 
 class RecognitionResponse(BaseModel):
-    """Top-3 food recognition output (does not persist meal or image)."""
+    """Food recognition and editable portion estimates (does not save a meal)."""
 
     predictions: list[RecognitionPrediction]
     is_confident: bool
     status: str
     message: str
     model_id: str
+    item_count: int | None = None
+    count_source: str | None = None
+    estimated_grams: float | None = None
+    estimated_kcal: float | None = None
     saved: bool = False

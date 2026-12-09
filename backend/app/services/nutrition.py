@@ -79,13 +79,17 @@ def search_foods(db: Session, query: str = "", limit: int = 30) -> list[Food]:
     return list(db.scalars(stmt).all())
 
 
-def find_food_for_label(db: Session, label: str) -> Food | None:
-    """Match a Food-101 classifier label (e.g. 'chicken_curry') to a Food row."""
+def find_food_for_label(
+    db: Session, label: str, *, allow_partial: bool = True
+) -> Food | None:
+    """Match a classifier label (e.g. 'chicken_curry' or 'Granny Smith') to food."""
     normalized = label.strip().replace("_", " ").lower()
     if not normalized:
         return None
     exact = db.scalar(select(Food).where(func.lower(Food.name) == normalized))
     if exact is not None:
         return exact
+    if not allow_partial:
+        return None
     matches = search_foods(db, normalized, limit=1)
     return matches[0] if matches else None
