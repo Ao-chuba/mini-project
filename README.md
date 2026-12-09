@@ -21,7 +21,7 @@ A healthcare mini-project web application that estimates dietary intake from foo
 ## Architecture & Tech Stack
 
 ```text
-React + Vite + Tailwind + Recharts  -->  FastAPI + Pydantic  -->  Food Recognition (nateraw/food)
+React + Vite + Tailwind + Recharts  -->  FastAPI + Pydantic  -->  Food Recognition (nateraw/food + CLIP fallback)
                                                               -->  Nutrition Lookup (foods.csv)
                                                               -->  Activity & BMR Engine (activities.csv)
                                                               -->  SQLite + SQLAlchemy
@@ -65,13 +65,16 @@ ml/
 | `backend/data/foods.csv` | 125 items covering all 101 Food-101 dishes plus 24 IFCT-sourced Indian dishes & staples | **USDA FoodData Central** (public domain) & **IFCT 2017 (ICMR-NIN)**; mixed/cooked dishes are explicitly marked as approximations in the `source` column |
 | `backend/data/activities.csv` | 10 physical activities with MET values | **Compendium of Physical Activities** |
 | `Nutrition5k` (`google-research-datasets/Nutrition5k`) | Overhead RGB + 16-bit depth imagery and dish nutrition metadata (Phase 6 subset: 799 train / 200 test dishes) | **CC BY 4.0** |
-| `torchvision` (`MobileNetV3-Small`) | ImageNet-1K pretrained RGB encoder used in Phase 6 experiment | **BSD-3-Clause** |
+| `openai/clip-vit-base-patch32` | Zero-shot food-catalog fallback for low-confidence Food-101 photos | **MIT** |
+| `torchvision` (`Faster R-CNN ResNet50 FPN v2`) | Counts visible instances of supported COCO food classes in meal photos | **BSD-3-Clause** |
+| `torchvision` (`MobileNetV3-Small`) | ImageNet-1K RGB encoder used in Phase 6 experiment | **BSD-3-Clause** |
 
 ---
 
 ## Calculations
 
 - **Nutrient scaling:** `nutrient = value_per_100g * grams / 100`
+- **Photo portion estimate:** `estimated_grams = detected_or_assumed_item_count * catalog_default_serving_g`; calories and macros scale from catalog values per 100 g. Item count and grams are editable before logging.
 - **BMR (Mifflin-St Jeor):**
   - Male: `10 * weight_kg + 6.25 * height_cm - 5 * age + 5`
   - Female: `10 * weight_kg + 6.25 * height_cm - 5 * age - 161`
@@ -86,7 +89,7 @@ ml/
 
 ## Food Recognition Evaluation (Measured)
 
-The `predict(image) -> [(label, confidence)]` interface in `backend/app/services/recognition.py` wraps `nateraw/food` and marks predictions with top-1 confidence `< 0.45` as `"not sure"` so users can confirm or switch to manual search (important for Indian dishes not covered by Food-101).
+The `predict(image) -> [(label, confidence)]` interface in `backend/app/services/recognition.py` uses `nateraw/food` for Food-101 dishes. When its top-1 score is below `0.65`, the API also checks zero-shot CLIP against the nutrition catalog, including items such as apples that Food-101 does not include. A strong catalog match can replace a misleading Food-101 label; otherwise borderline Food-101 predictions require confirmation. CLIP scores are relative matches across catalog foods, not calibrated probabilities.
 
 Measured on **25 real validation photos** sampled across 25 distinct classes of `ethz/food101` (`validation` split) using `ml/eval_recognition.py`:
 
@@ -185,7 +188,7 @@ backend\.venv\Scripts\python.exe ml\train_rgbd_experiment.py --epochs 12 --batch
   - **Build:** `pip install -r requirements.txt`
   - **Start:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
   - **Env vars:** `SECRET_KEY` (generated), `FOOD_MODEL_ID=nateraw/food`, `HF_HOME=/tmp/hf_cache`, `CORS_ORIGINS=https://your-vercel-app.vercel.app`
-  - **Memory note:** Loading PyTorch + `nateraw/food` requires ~800 MB–1 GB RAM, which exceeds Render's 512 MB Free tier limit during `/meals/recognize` (Render Starter / 2 GB RAM or Hugging Face Spaces CPU Basic 16 GB RAM is recommended for hosted ML inference; for tomorrow's live demo, running locally on your laptop works immediately with full RAM).
+  - **Memory note:** Loading PyTorch, `nateraw/food`, the lazy CLIP fallback, and the lazy COCO object detector can exceed 1 GB RAM, which exceeds Render's 512 MB Free tier limit during `/meals/recognize` (Render Starter / 2 GB RAM or Hugging Face Spaces CPU Basic 16 GB RAM is recommended for hosted ML inference).
 
 ---
 
@@ -194,4 +197,5 @@ backend\.venv\Scripts\python.exe ml\train_rgbd_experiment.py --epochs 12 --batch
 1. **One food per image** in the core version; multi-item plates should be logged separately via manual search.
 2. **Portion size (grams)** is entered/edited by the user (seeded with a default serving weight); automated depth-based mass estimation is deferred to the optional Phase 6 RGB-D experiment.
 3. **Activity energy** is a MET-based estimate, not a wearable or calorimeter measurement.
-4. **Food-101 coverage** includes few Indian dishes (mostly `samosa` and `chicken_curry`), so Indian meals (`roti`, `dal`, `idli`, `dosa`, `poha`, `paneer`, `biryani`, etc.) rely on the IFCT-sourced manual search catalog and low-confidence `"not sure"` fallback.
+4. **Photo portion estimates are approximate.** The object detector counts separate visible objects for a limited set of COCO food classes; overlapping items may be counted as one, and other foods start with one catalog serving. Weight is derived from the catalog serving size rather than measured from image depth. Review and edit the item count and grams before logging.
+5. **Food-101 coverage** includes few Indian dishes (mostly `samosa` and `chicken_curry`). CLIP can rank Indian dishes from the catalog, but it has not been specifically evaluated on them; confirm predictions or use manual search for `roti`, `dal`, `idli`, `dosa`, `poha`, `paneer`, `biryani`, and similar foods.

@@ -19,6 +19,7 @@ export default function MealsPage() {
   const [foods, setFoods] = useState([])
   const [searching, setSearching] = useState(false)
   const [selectedFood, setSelectedFood] = useState(null)
+  const [itemCount, setItemCount] = useState('1')
   const [grams, setGrams] = useState('')
   const [meals, setMeals] = useState([])
   const [loadingMeals, setLoadingMeals] = useState(true)
@@ -80,11 +81,21 @@ export default function MealsPage() {
     }
   }, [query])
 
-  const handleSelectFood = (food) => {
+  const handleSelectFood = (food, count = 1) => {
+    const safeCount = Number.isInteger(count) && count > 0 ? count : 1
     setSelectedFood(food)
-    setGrams(String(food.default_serving_g))
+    setItemCount(String(safeCount))
+    setGrams(String(food.default_serving_g * safeCount))
     setError('')
     setStatus('')
+  }
+
+  const handleItemCountChange = (value) => {
+    setItemCount(value)
+    const count = Number(value)
+    if (selectedFood && Number.isInteger(count) && count > 0) {
+      setGrams(String(selectedFood.default_serving_g * count))
+    }
   }
 
   const handlePhotoChange = (e) => {
@@ -117,9 +128,9 @@ export default function MealsPage() {
     try {
       const result = await mealsApi.recognize(photoFile)
       setRecognitionResult(result)
-      const firstMatched = result.predictions.find((p) => p.food)
-      if (result.is_confident && firstMatched?.food) {
-        handleSelectFood(firstMatched.food)
+      const topPrediction = result.predictions[0]
+      if (result.is_confident && topPrediction?.food) {
+        handleSelectFood(topPrediction.food, result.item_count)
       }
     } catch (err) {
       setRecognitionError(err.message || 'Failed to recognize food photo.')
@@ -130,7 +141,11 @@ export default function MealsPage() {
 
   const handlePickPrediction = (prediction) => {
     if (prediction.food) {
-      handleSelectFood(prediction.food)
+      const count =
+        prediction.label === recognitionResult?.predictions[0]?.label
+          ? recognitionResult.item_count
+          : 1
+      handleSelectFood(prediction.food, count)
     } else {
       setQuery(prediction.display_label)
     }
@@ -174,8 +189,8 @@ export default function MealsPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
-      <div className="space-y-4 sm:space-y-5 lg:col-span-7">
+    <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="min-w-0 space-y-4 sm:space-y-5 xl:col-span-7">
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
@@ -183,8 +198,10 @@ export default function MealsPage() {
               Recognize Food from Photo
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-              Upload one food photo for top-3 predictions (Food-101 model; does not save automatically).
-              Use manual search below for Indian dishes or corrections.
+              Upload one food photo for top predictions (Food-101 with a zero-shot CLIP fallback;
+              does not save automatically). The NuNet paper uses RGB plus depth; this scanner
+              receives RGB only, so weight and calorie values use catalog serving estimates. Use
+              manual search below for Indian dishes or corrections.
             </p>
           </div>
 
@@ -219,7 +236,7 @@ export default function MealsPage() {
                 </div>
                 <div>{photoFile ? `${(photoFile.size / 1024).toFixed(1)} KB` : ''}</div>
                 <div className="mt-1 text-slate-500 dark:text-zinc-500">
-                  One food per image in core version.
+                  Count separate visible items; overlapping food may be counted as one.
                 </div>
               </div>
             </div>
@@ -255,6 +272,10 @@ export default function MealsPage() {
                 {recognitionResult.predictions.map((pred) => {
                   const pct = (pred.confidence * 100).toFixed(1)
                   const isChosen = selectedFood && pred.food?.id === selectedFood.id
+                  const scoreLabel =
+                    recognitionResult.model_id === 'openai/clip-vit-base-patch32'
+                      ? 'Catalog match'
+                      : 'Confidence'
                   return (
                     <button
                       key={pred.label}
@@ -270,7 +291,7 @@ export default function MealsPage() {
                         {pred.display_label}
                       </div>
                       <div className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
-                        Confidence: {pct}%
+                        {scoreLabel}: {pct}%
                       </div>
                       <div className="mt-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                         {pred.food ? 'Tap to select' : 'Search manually'}
@@ -279,6 +300,16 @@ export default function MealsPage() {
                   )
                 })}
               </div>
+              {recognitionResult.item_count && (
+                <p className="text-xs text-slate-600 dark:text-zinc-400">
+                  {recognitionResult.count_source === 'vision'
+                    ? `Visual estimate: ${recognitionResult.item_count} item${recognitionResult.item_count === 1 ? '' : 's'} detected.`
+                    : 'No reliable item count was detected; using one serving.'}{' '}
+                  Estimated portion: {recognitionResult.estimated_grams} g ·{' '}
+                  {recognitionResult.estimated_kcal} kcal. Overlapping items may be miscounted;
+                  adjust count or grams below.
+                </p>
+              )}
             </div>
           )}
         </section>
@@ -376,8 +407,27 @@ export default function MealsPage() {
                 </span>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <div className="flex-1">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[0.75fr_1fr_auto] sm:items-end">
+                <div>
+                  <label
+                    htmlFor="meal-count"
+                    className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
+                  >
+                    Items / servings
+                  </label>
+                  <input
+                    id="meal-count"
+                    type="number"
+                    min="1"
+                    max="50"
+                    step="1"
+                    required
+                    value={itemCount}
+                    onChange={(e) => handleItemCountChange(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:py-2 sm:text-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-zinc-100"
+                  />
+                </div>
+                <div>
                   <label
                     htmlFor="meal-grams"
                     className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
@@ -393,6 +443,7 @@ export default function MealsPage() {
                     required
                     value={grams}
                     onChange={(e) => setGrams(e.target.value)}
+                    aria-describedby="meal-portion-help"
                     className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:py-2 sm:text-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-zinc-100"
                   />
                 </div>
@@ -404,6 +455,9 @@ export default function MealsPage() {
                   {submitting ? 'Logging...' : 'Log meal'}
                 </button>
               </div>
+              <p id="meal-portion-help" className="text-xs text-slate-500 dark:text-zinc-400">
+                Weight uses the catalog serving size per item; adjust it to match your portion.
+              </p>
 
               {estimate && (
                 <div className="grid grid-cols-2 gap-2 pt-1 text-xs sm:grid-cols-4">
@@ -438,7 +492,7 @@ export default function MealsPage() {
         </section>
       </div>
 
-      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 lg:col-span-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 xl:col-span-5 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
             <Utensils className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />

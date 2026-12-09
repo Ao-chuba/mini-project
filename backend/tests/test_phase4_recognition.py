@@ -28,6 +28,11 @@ def test_recognize_returns_top3_and_saves_nothing(client, monkeypatch):
         ]
 
     monkeypatch.setattr(meals_api, "predict", fake_predict)
+    monkeypatch.setattr(
+        meals_api,
+        "detect_food_item_count",
+        lambda image, name: 2 if image.mode == "RGB" and name == "Pizza" else None,
+    )
 
     res = client.post(
         "/meals/recognize",
@@ -43,6 +48,10 @@ def test_recognize_returns_top3_and_saves_nothing(client, monkeypatch):
     assert data["predictions"][0]["label"] == "pizza"
     assert data["predictions"][0]["food"]["name"] == "Pizza"
     assert data["predictions"][1]["food"]["name"] == "Samosa"
+    assert data["item_count"] == 2
+    assert data["count_source"] == "vision"
+    assert data["estimated_grams"] == 400
+    assert data["estimated_kcal"] == 1064
 
     # Recognizing saves nothing to /meals
     assert client.get("/meals", headers=headers).json() == []
@@ -59,6 +68,7 @@ def test_recognize_low_confidence_marks_not_sure(client, monkeypatch):
         ]
 
     monkeypatch.setattr(meals_api, "predict", fake_predict)
+    monkeypatch.setattr(meals_api, "predict_general", lambda _image, _foods: [])
 
     res = client.post(
         "/meals/recognize",
@@ -69,6 +79,85 @@ def test_recognize_low_confidence_marks_not_sure(client, monkeypatch):
     data = res.json()
     assert data["is_confident"] is False
     assert data["status"] == "not sure"
+
+
+def test_recognize_uses_clip_for_moderate_food101_confidence(client, monkeypatch):
+    headers = _register_user(client, "apples@example.com")
+
+    monkeypatch.setattr(
+        meals_api,
+        "predict",
+        lambda _image: [("beignets", 0.472), ("donuts", 0.211), ("pizza", 0.053)],
+    )
+    monkeypatch.setattr(
+        meals_api,
+        "predict_general",
+        lambda _image, _foods: [
+            ("Apple (Raw, with Skin)", 0.602),
+            ("Apple Pie", 0.2192),
+            ("Sambar (Lentil Vegetable Stew)", 0.0249),
+        ],
+    )
+    monkeypatch.setattr(
+        meals_api,
+        "detect_food_item_count",
+        lambda _image, name: 2 if name == "Apple (Raw, with Skin)" else None,
+    )
+
+    res = client.post(
+        "/meals/recognize",
+        headers=headers,
+        files={"file": ("apples.jpg", _make_jpeg_bytes(), "image/jpeg")},
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["is_confident"] is True
+    assert data["model_id"] == "openai/clip-vit-base-patch32"
+    assert data["predictions"][0]["food"]["name"] == "Apple (Raw, with Skin)"
+    assert data["item_count"] == 2
+    assert data["estimated_grams"] == 364
+    assert data["estimated_kcal"] == 189.3
+
+
+def test_recognize_uses_general_fallback_for_food101_unknowns(client, monkeypatch):
+    headers = _register_user(client, "apple@example.com")
+
+    monkeypatch.setattr(
+        meals_api,
+        "predict",
+        lambda _image: [("beet_salad", 0.048), ("pizza", 0.033), ("beignets", 0.03)],
+    )
+    monkeypatch.setattr(
+        meals_api,
+        "predict_general",
+        lambda _image, foods: [
+            ("Apple (Raw, with Skin)", 0.9283),
+            ("Apple Pie", 0.0465),
+            ("Idli (Steamed Rice and Urad Dal)", 0.0036),
+        ]
+        if "Apple (Raw, with Skin)" in foods
+        else [],
+    )
+    monkeypatch.setattr(meals_api, "detect_food_item_count", lambda _image, _name: None)
+
+    res = client.post(
+        "/meals/recognize",
+        headers=headers,
+        files={"file": ("apple.jpg", _make_jpeg_bytes(), "image/jpeg")},
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["is_confident"] is True
+    assert data["model_id"] == "openai/clip-vit-base-patch32"
+    assert data["predictions"][0]["confidence"] == 0.9283
+    assert data["predictions"][0]["label"] == "Apple (Raw, with Skin)"
+    assert data["predictions"][0]["food"]["name"] == "Apple (Raw, with Skin)"
+    assert data["item_count"] == 1
+    assert data["count_source"] == "serving_default"
+    assert data["estimated_grams"] == 182
+    assert data["estimated_kcal"] == 94.6
 
 
 def test_recognize_validates_image_type_size_and_content(client):

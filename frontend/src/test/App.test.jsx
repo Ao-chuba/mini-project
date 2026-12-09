@@ -108,6 +108,23 @@ describe('NutriTrack AI App', () => {
         })
       }
       if (target.includes('/foods')) {
+        if (target.includes('q=banana')) {
+          return new Response(
+            JSON.stringify([
+              {
+                id: 125,
+                name: 'Banana (Raw)',
+                kcal: 89,
+                protein_g: 1.1,
+                carbs_g: 22.8,
+                fat_g: 0.3,
+                default_serving_g: 118,
+                source: 'USDA FoodData Central',
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          )
+        }
         return new Response(JSON.stringify([]), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -138,6 +155,17 @@ describe('NutriTrack AI App', () => {
     await waitFor(() => {
       expect(screen.getByText('Recognize Food from Photo')).toBeInTheDocument()
     })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search foods' }), {
+      target: { value: 'banana' },
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /Banana \(Raw\)/ }))
+    expect(screen.getByLabelText('Items / servings')).toHaveValue(1)
+    expect(screen.getByLabelText('Portion (grams)')).toHaveValue(118)
+    fireEvent.change(screen.getByLabelText('Items / servings'), {
+      target: { value: '3' },
+    })
+    expect(screen.getByLabelText('Portion (grams)')).toHaveValue(354)
+    expect(screen.getByText('315.1 kcal')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Activities/i }))
     await waitFor(() => {
